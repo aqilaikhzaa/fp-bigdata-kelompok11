@@ -1,4 +1,4 @@
-# Indikator Isu Pasar Kerja dari Keluhan Pencari Kerja di Reddit
+[# Indikator Isu Pasar Kerja dari Keluhan Pencari Kerja di Reddit
 
 Final Project Analisis Big Data. Data: 217.127 post r/recruitinghell Jan 2018 – Des 2026 (arsip Arctic Shift).
 Keluhan dikelompokkan menjadi topik dengan clustering (TF-IDF + Bisecting K-Means), lalu proporsi tiap topik per bulan dianalisis (tren, titik perubahan, proyeksi) dan dipantau lewat simulasi stream.
@@ -65,3 +65,4 @@ Jalankan producer sekali saja per sesi stream, supaya data tidak dobel.
 - https://repo1.maven.org/maven2/org/apache/spark/spark-token-provider-kafka-0-10_2.12/3.5.3/spark-token-provider-kafka-0-10_2.12-3.5.3.jar
 - https://repo1.maven.org/maven2/org/apache/kafka/kafka-clients/3.4.1/kafka-clients-3.4.1.jar
 - https://repo1.maven.org/maven2/org/apache/commons/commons-pool2/2.11.1/commons-pool2-2.11.1.jar
+](https://github.com/aqilaikhzaa/fp-bigdata-kelompok11)
