@@ -1,6 +1,6 @@
 # Papan Keluhan: Indikator Isu Pasar Kerja dari Keluhan Pencari Kerja di Reddit
 
-Final Project mata kuliah Analisis Big Data. Departemen Statistika, Fakultas Sains dan Analitika Data, Institut Teknologi Sepuluh Nopember, 2026.
+Final Project mata kuliah Analisis Big Data. Prodi Sains Data, Departemen Statistika, Fakultas Sains dan Analitika Data, Institut Teknologi Sepuluh Nopember, 2026.
 
 Dashboard: https://jazzy-sable-3ef12b.netlify.app
 
