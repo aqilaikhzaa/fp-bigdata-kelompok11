@@ -130,6 +130,7 @@ Untuk laptop dengan RAM 8 GB, matikan aplikasi lain sebelum menjalankan notebook
 Dashboard terdiri atas empat halaman yang dapat dipilih melalui menu di bagian atas. Tombol Replay di kanan atas menunjukkan jam simulasi stream yang sedang diputar.
 
 ### 1. Apa yang berubah
+<img width="709" height="727" alt="image" src="https://github.com/user-attachments/assets/a8bb0ccc-0de8-4e7d-a2c4-c17f67f0f0b5" />
 
 Halaman ini membandingkan isu yang ramai di berita dengan keluhan yang sebenarnya.
 
@@ -139,6 +140,7 @@ Halaman ini membandingkan isu yang ramai di berita dengan keluhan yang sebenarny
 - Grafik Apakah keluhannya makin banyak? menampilkan jumlah post per tahun. Karena jumlah post terus bertambah, grafik lain memakai porsi (%), bukan jumlah.
 
 ### 2. Di tahap mana
+<img width="650" height="827" alt="image" src="https://github.com/user-attachments/assets/220d6571-f259-4640-88b2-a37dfe54c80d" />
 
 Halaman ini menunjukkan tahap rekrutmen yang paling banyak dikeluhkan.
 
@@ -147,6 +149,7 @@ Halaman ini menunjukkan tahap rekrutmen yang paling banyak dikeluhkan.
 - Klik salah satu dari 12 topik untuk melihat detailnya: tren bulanan, titik perubahan, kata yang sering muncul, dan contoh judul post.
 
 ### 3. Ke depan
+<img width="754" height="788" alt="image" src="https://github.com/user-attachments/assets/f7fa0954-fed9-44a9-9200-ca8d5c27c5aa" />
 
 Halaman ini menampilkan perkiraan enam bulan ke depan.
 
@@ -155,6 +158,7 @@ Halaman ini menampilkan perkiraan enam bulan ke depan.
 - Bagian Seberapa yakin arah trennya? membandingkan arah tren semua post dengan arah tren post yang berisi teks saja.
 
 ### 4. Pemantauan
+<img width="867" height="777" alt="image" src="https://github.com/user-attachments/assets/0e4147a9-705a-4bde-b061-7324ca2b335d" />
 
 Halaman ini menyimulasikan pemantauan keluhan dengan memutar ulang data 1 Januari 2025 sampai 3 Desember 2026 jam per jam.
 
