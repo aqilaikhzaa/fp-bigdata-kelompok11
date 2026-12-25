@@ -1,0 +1,10 @@
+# data tidak di-push ke GitHub
+data/
+# checkpoint Spark Streaming
+chk/
+# model hasil notebook 03, bisa dibuat ulang
+models/
+__pycache__/
+.ipynb_checkpoints/
+# file jar konektor Kafka, unduh dari link di README
+jars/

@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Papan Keluhan Kerja</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/dm-sans@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/dm-sans@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/dm-sans@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/dm-sans@5/700.css">
+<style>
+:root{
+  --bg:#0b0b0f; --panel:#15151b; --panel2:#1c1c24; --line:rgba(255,255,255,.07);
+  --tx:#f3f2f7; --mu:#c0bfcd; --up:#F4B400; --dn:#5EC4B6; --fl:#B4B8B6; --vi:#9887ef; --vi2:#c9b8ff; --lime:#d4f65c; --amber:#ffc24b; --rose:#ff7a93; --cyan:#67e0f0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--tx);font-family:"DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;
+  background:radial-gradient(900px 520px at 88% -8%,rgba(167,139,250,.22),transparent 62%),
+             radial-gradient(800px 500px at -6% 108%,rgba(212,246,92,.10),transparent 60%),var(--bg);
+  background-attachment:fixed}
+.wrap{max-width:1440px;margin:0 auto;padding:22px 28px 40px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--lime);outline-offset:2px;border-radius:999px}
+
+/* nav */
+nav{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:20px;letter-spacing:-.01em}
+.mark{width:36px;height:36px;border-radius:50%;background:conic-gradient(from 210deg,var(--vi) 0 62%,var(--lime) 62% 78%,#2a2a35 78%);box-shadow:0 0 24px rgba(167,139,250,.45)}
+.tabs{display:flex;gap:4px;padding:5px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
+.tab{padding:10px 22px;border-radius:999px;color:var(--mu);font-weight:500;transition:.25s}
+.tab:hover{color:var(--tx)}
+.tab.on{background:#f3f2f7;color:#0b0b0f}
+.status{display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--mu)}
+.status b{color:var(--tx);font-weight:600}
+.pulse{width:9px;height:9px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 0 rgba(212,246,92,.6);animation:pl 1.8s infinite}
+@keyframes pl{70%{box-shadow:0 0 0 10px rgba(212,246,92,0)}100%{box-shadow:0 0 0 0 rgba(212,246,92,0)}}
+
+/* hero */
+.hero{display:flex;justify-content:space-between;align-items:flex-end;margin:38px 0 14px}
+.hero h1{font-size:44px;font-weight:600;letter-spacing:-.03em;line-height:1.05}
+.hero h1 span{color:var(--mu);font-weight:500}
+.seg{display:flex;padding:4px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
+.seg button{padding:8px 16px;border-radius:999px;font-size:14px;color:var(--mu)}
+.seg button.on{background:var(--panel2);color:var(--tx);box-shadow:inset 0 0 0 1px var(--line)}
+
+/* grid & panels */
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:22px}
+.pn{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:26px 28px;position:relative;overflow:hidden}
+.pn h3{font-size:17px;font-weight:600;letter-spacing:-.01em}
+.pn .k{font-size:14px;color:var(--mu);margin-top:5px;line-height:1.45}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.icon{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--mu);flex:none}
+.big{font-size:52px;font-weight:500;letter-spacing:-.035em;line-height:1}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600}
+.b-up{background:rgba(244,180,0,.15);color:#F4B400}
+.b-dn{background:rgba(94,196,182,.15);color:#5EC4B6}
+.b-fl{background:rgba(180,184,182,.14);color:#d0d3d1}
+.b-mo{background:rgba(212,246,92,.14);color:var(--lime)}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;background:var(--panel2);border:1px solid var(--line);color:#cfcde0}
+.s4{grid-column:span 4}.s5{grid-column:span 5}.s7{grid-column:span 7}.s3{grid-column:span 3}.s8{grid-column:span 8}.s6{grid-column:span 6}.s12{grid-column:span 12}
+svg{display:block;overflow:visible}
+svg text{font-family:"DM Sans";fill:#c4c3d1;font-size:12.5px}
+.view{display:none}
+.view.on{display:block;animation:in .5s cubic-bezier(.2,.7,.2,1)}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:dr 1.6s cubic-bezier(.4,.1,.2,1) forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.grow{transform-box:fill-box;transform-origin:bottom;transform:scaleY(0);animation:gr .9s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes gr{to{transform:scaleY(1)}}
+.tip{position:fixed;pointer-events:none;background:#f3f2f7;color:#0b0b0f;padding:8px 12px;border-radius:12px;font-size:13px;font-weight:500;opacity:0;transform:translate(-50%,-120%);transition:opacity .15s;z-index:9;white-space:nowrap}
+.tip b{font-weight:700}
+
+/* lists */
+.row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line);gap:10px}
+.row:first-of-type{border-top:0}
+.tl{display:flex;flex-direction:column;gap:4px;padding:6px 0}
+.ti{display:grid;grid-template-columns:1fr auto 70px;align-items:center;gap:12px;padding:11px 14px;border-radius:16px;cursor:pointer;transition:.2s}
+.ti:hover{background:var(--panel2)}
+.ti.on{background:var(--panel2);box-shadow:inset 0 0 0 1px rgba(167,139,250,.45)}
+.ti .n{font-size:14px;font-weight:500}
+.ti .v{font-size:15px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 14px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:13px;color:#cfcde0;transition:.2s}
+.chip:hover{border-color:rgba(167,139,250,.6)}
+.chip.on{background:#f3f2f7;color:#0b0b0f;border-color:#f3f2f7}
+.word{padding:8px 14px;border-radius:14px;background:var(--panel2);font-weight:500}
+.quote{padding:12px 16px;border-radius:16px;background:var(--panel2);font-size:14px;line-height:1.45;margin-top:10px}
+.stat{display:flex;flex-wrap:wrap;gap:22px 40px;margin-top:20px}
+.stat div span{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--mu);margin-top:6px}
+.stat b{font-size:28px;font-weight:500;letter-spacing:-.02em}
+.stat b.big{font-size:52px}
+.foot{margin-top:34px;font-size:13px;color:var(--mu);display:flex;justify-content:space-between}
+.ctrl{display:flex;gap:8px}
+.ctrl button{padding:9px 16px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:13px}
+.ctrl button.on{background:var(--lime);color:#0b0b0f;border-color:var(--lime)}
+#btnPlay{background:#f3f2f7;color:#0b0b0f;border-color:#f3f2f7;min-width:84px}
+.alert{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--panel2);margin-top:10px;animation:in .4s}
+.alert .t{color:var(--amber);font-weight:600;font-size:14px}
+.empty{color:var(--mu);font-size:14px;padding:16px 0}
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:0 0 16px}
+.fl{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mu)}
+.seg button:hover{color:var(--tx)}
+.ghost{padding:8px 14px;border-radius:999px;border:1px solid var(--line);font-size:13px;color:#cfcde0;background:transparent;transition:.2s;white-space:nowrap}
+.ghost:hover{border-color:rgba(152,135,239,.6);color:var(--tx)}
+.tbl{display:none;margin-top:14px;max-height:340px;overflow:auto}
+.tbl table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.tbl th{text-align:left;color:var(--mu);font-weight:500;padding:8px 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel)}
+.tbl td{padding:8px 10px;border-bottom:1px solid var(--line)}
+.tbl td.n,.tbl th.n{text-align:right}
+.mk{cursor:pointer;transition:opacity .25s,filter .2s}
+.mk:hover,.mk:focus{filter:brightness(1.18);outline:none}
+.dim{opacity:.22}
+.tip .sw{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:6px}
+.tip small{display:block;color:#55546a;font-weight:500;font-size:12px}
+.batas{margin:14px 0 0;padding-left:18px;display:grid;gap:12px;font-size:14.5px;line-height:1.5;color:#dcdae8}
+.batas li::marker{color:var(--mu)}
+.ti.dim{opacity:.3}
+.insight{font-size:19px;line-height:1.5;color:#e9e7f3;max-width:74ch;margin:0 0 24px}
+.insight b{color:var(--vi2);font-weight:600}
+.insight .up{color:var(--up);font-weight:600}.insight .dn{color:var(--dn);font-weight:600}.insight .fl{color:#d6d8d7;font-weight:600}
+h3 .qi,.hero .qi{margin-left:8px;vertical-align:3px}
+.qi{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,255,255,.22);font-size:12px;font-weight:600;color:#cfcde0;background:transparent;flex:none;transition:.15s;line-height:1}
+.qi:hover,.qi[aria-expanded=true]{border-color:var(--lime);color:var(--lime)}
+.qi:focus-visible,.ghost:focus-visible,.seg button:focus-visible,.tab:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.pop{position:fixed;z-index:40;width:340px;padding:18px 20px 18px;border-radius:18px;background:#22222c;border:1px solid rgba(255,255,255,.16);box-shadow:0 18px 44px rgba(0,0,0,.55);font-size:14px;line-height:1.55;color:#dcdae8;display:none}
+.pop.on{display:block;animation:in .18s ease}
+.pop h4{font-size:16.5px;font-weight:700;color:var(--tx);padding-right:30px;line-height:1.3}
+.pop .tek{display:inline-block;margin:7px 0 10px;padding:2px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:12px;color:var(--vi2)}
+.pop p{margin-top:6px}.pop p b{color:var(--tx);font-weight:600}
+.pop .x{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;font-size:20px;line-height:1;color:var(--mu)}
+.pop .x:hover{background:var(--panel2);color:var(--tx)}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:35;display:none}.scrim.on{display:block}
+.hint{max-width:380px;text-align:right;font-size:14px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.leg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:10px;font-size:12.5px;color:var(--mu)}
+.leg .ramp{width:170px;height:8px;border-radius:4px}
+.leg2{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.leg2 span{display:inline-flex;align-items:center;gap:6px}
+.leg2 i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.leg2 .dotf{border-radius:50%;background:var(--lime)}.leg2 .doto{border-radius:50%;border:2px solid #c4c3d1}
+.h2{font-size:32px;font-weight:600;letter-spacing:-.025em;margin-top:10px;line-height:1.1}
+.desk{margin-top:10px;font-size:15px;line-height:1.55;color:#dcdae8;max-width:70ch}
+.lead{margin-top:12px;font-size:16px;line-height:1.5;color:#e9e7f3}
+.two{display:grid;grid-template-columns:1fr 1.3fr;gap:24px;margin-top:18px}
+.tahan{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.tc{padding:12px 14px;border-radius:16px;background:var(--panel2)}
+.tc.beda{box-shadow:inset 0 0 0 1px rgba(244,180,0,.7)}
+.tn{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:600}
+.bd{padding:2px 8px;border-radius:999px;background:rgba(244,180,0,.18);color:var(--up);font-size:11.5px;font-weight:700}
+.ts{font-size:13px;color:var(--mu);margin-top:5px}.ts b{color:var(--tx)}.ts b.am{color:var(--up)}
+.replay{display:flex;align-items:center;gap:12px;margin:0 0 22px;font-size:13px;color:var(--mu)}
+.replay input{flex:1;accent-color:#9887ef;min-width:0}
+.mrow{display:flex;flex-wrap:wrap;gap:22px 56px;align-items:flex-end}.mrow .k{margin-top:6px}
+.alert{width:100%;text-align:left;cursor:pointer;transition:background .15s}
+.alert:hover{background:#262631}
+.alert .bt{color:var(--mu)}
+button.status{cursor:pointer}button.status:hover{border-color:rgba(152,135,239,.6);color:var(--tx)}
+.status.off .pulse{background:var(--mu);animation:none}
+.cbox{max-width:100%}
+.ti{outline-offset:-2px}
+@media (max-width:760px){
+  .wrap{padding:14px 14px 30px}
+  nav{flex-wrap:wrap;gap:10px}
+  .brand{font-size:17px}.mark{width:28px;height:28px}
+  .tabs{order:3;width:100%;overflow-x:auto;border-radius:18px;scrollbar-width:none}
+  .tab{padding:9px 14px;white-space:nowrap;font-size:14px;flex:none}
+  .status{padding:7px 12px;font-size:12.5px}
+  .hero{margin:22px 0 12px}.hero h1{font-size:30px}
+  .hint{text-align:left;max-width:none}
+  .insight{font-size:16px}
+  .filters{gap:10px}.filters .fl{width:100%;flex-wrap:wrap;gap:6px}
+  .seg{overflow-x:auto;max-width:100%;scrollbar-width:none}.seg button{white-space:nowrap;padding:7px 12px;flex:none}
+  .grid{gap:16px}
+  .pn{padding:20px 16px;border-radius:20px}
+  .hd{flex-wrap:wrap}.btns{justify-content:flex-start}
+  .cbox{overflow-x:auto;-webkit-overflow-scrolling:touch}.cbox>svg{min-width:var(--mw,560px)}
+  .stat{gap:16px 28px}.stat b{font-size:24px}.stat b.big{font-size:38px!important}
+  .big{font-size:38px}
+  .two{grid-template-columns:1fr}
+  .tahan{grid-template-columns:1fr 1fr}
+  .h2{font-size:26px}
+  .ctrl{flex-wrap:wrap}
+  .alert{grid-template-columns:1fr;gap:4px}
+  .foot{flex-direction:column;gap:6px}
+  .pop{left:0!important;right:0;bottom:0;top:auto!important;width:auto;border-radius:20px 20px 0 0;padding:22px 20px 30px}
+}
+@media (max-width:1100px){.s3,.s4,.s5,.s6,.s7,.s8{grid-column:span 12}.hero{flex-direction:column;align-items:flex-start;gap:14px}nav{flex-wrap:wrap}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.draw{stroke-dashoffset:0}.grow{transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <div class="brand"><div class="mark"></div>Papan Keluhan</div>
+  <div class="tabs" role="tablist">
+    <button class="tab on" data-v="ringkasan">Apa yang berubah</button>
+    <button class="tab" data-v="topik">Di tahap mana</button>
+    <button class="tab" data-v="tren">Ke depan</button>
+    <button class="tab" data-v="monitor">Pemantauan</button>
+  </div>
+  <button class="status" id="navStatus" aria-label="Buka pemantauan"><div class="pulse"></div>Replay <b id="navClock">-</b></button>
+</nav>
+
+<!-- RINGKASAN -->
+<section class="view on" id="ringkasan">
+  <div class="hero">
+    <h1>Yang ramai di berita<br><span>vs yang benar-benar dikeluhkan</span></h1>
+    <p class="k hint">r/recruitinghell, 2018–2026. Klik isu untuk melihat grafiknya.</p>
+  </div>
+  <p class="insight" id="insRing"></p>
+  <div class="filters">
+    <div class="fl"><span>2018 dibanding</span><div class="seg" id="fYear"></div></div>
+    <div class="fl"><span>Isu</span><div class="seg" id="fIsu"></div></div>
+    <button class="ghost" id="fReset">Atur ulang</button>
+  </div>
+  <div class="grid">
+    <div class="pn s5">
+      <div class="hd"><div><h3>Isu besar<button class="qi" data-g="isu" aria-label="Penjelasan isu">?</button></h3><p class="k">○ 2018 → ● <span class="yrTxt">2026</span></p></div>
+        <div class="btns"><button class="ghost" id="btnLain">Tampilkan lainnya</button><button class="ghost tbtn" data-for="Isu">Tabel</button></div></div>
+      <div id="chIsu" style="margin-top:12px"></div><div class="tbl" id="tbIsu"></div>
+      <p class="k" id="isuNote" style="margin-top:8px"></p>
+    </div>
+    <div class="pn s7">
+      <div class="hd"><div><p class="k" id="fkKind">Isu</p><h3 id="fkTitle" style="font-size:24px;margin-top:2px">-</h3></div><button class="ghost tbtn" data-for="Fokus">Tabel</button></div>
+      <div class="stat" id="fkStats"></div>
+      <div id="chFokus" class="cbox" style="margin-top:14px"></div><div class="tbl" id="tbFokus"></div>
+    </div>
+    <div class="pn s7">
+      <div class="hd"><div><h3>Apakah keluhannya makin banyak?</h3><p class="k">Jumlah post per tahun</p></div><button class="ghost tbtn" data-for="Vol">Tabel</button></div>
+      <div id="chVol" class="cbox" style="margin-top:14px"></div><div class="tbl" id="tbVol"></div>
+      <p class="k" style="margin-top:10px"><span id="volNote"></span> Forumnya makin ramai, jadi grafik lain memakai porsi (%).</p>
+    </div>
+    <div class="pn s5">
+      <h3>Perlu diingat</h3>
+      <ul class="batas">
+        <li>Data forum Reddit, kebanyakan pengguna dari negara berbahasa Inggris. Gambaran global, bukan Indonesia.</li>
+        <li>Angkanya porsi keluhan, bukan jumlah pengangguran.</li>
+        <li>Penulis forum biasanya sedang kesal, jadi nadanya lebih negatif.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- TAHAP -->
+<section class="view" id="topik">
+  <div class="hero">
+    <h1>Di tahap mana makin berat?<br><span>keluhan per tahap melamar kerja</span></h1>
+  </div>
+  <p class="insight" id="insTahap"></p>
+  <div class="filters"><div class="fl"><span>2018 dibanding</span><div class="seg" id="fYear2"></div></div></div>
+  <div class="grid">
+    <div class="pn s5">
+      <div class="hd"><div><h3>Keluhan per tahap</h3><p class="k">Abu 2018, ungu <span class="yrTxt">2026</span>. Klik tahap untuk menyaring.</p></div><button class="ghost tbtn" data-for="Tahap">Tabel</button></div>
+      <div id="chTahap" class="cbox" style="--mw:420px;margin-top:10px"></div><div class="tbl" id="tbTahap"></div>
+    </div>
+    <div class="pn s7">
+      <div class="hd"><div><h3>Topik dari tahun ke tahun<button class="qi" data-g="skala" aria-label="Cara membaca warna peta">?</button></h3><p class="k">Makin terang, makin sering dikeluhkan. Klik baris.</p></div>
+        <div class="btns"><button class="ghost" id="btnUmum">Tampilkan Keluhan umum</button><button class="ghost tbtn" data-for="Heat">Tabel</button></div></div>
+      <div id="chHeat" class="cbox" style="--mw:640px;margin-top:14px"></div><div class="tbl" id="tbHeat"></div>
+      <div id="legHeat" class="leg"></div>
+    </div>
+    <div class="pn s4"><h3>12 topik keluhan<button class="qi" data-g="kmeans" aria-label="Cara mengelompokkan topik">?</button></h3><p class="k" id="lsNote">Rata-rata 2026 dan arah trennya</p><div class="tl" id="lsTopik" style="margin-top:10px"></div></div>
+    <div class="pn s8" id="detTopik"></div>
+  </div>
+</section>
+
+<!-- TREN -->
+<section class="view" id="tren">
+  <div class="hero"><h1>Prediksi 6 Bulan ke Depan<button class="qi" data-g="sarima" aria-label="Cara membuat prediksi">?</button><br><span>pilih topik untuk melihat perkiraannya</span></h1></div>
+  <p class="insight" id="insTren"></p>
+  <div class="pn" style="margin-bottom:22px"><div class="chips" id="chipTren"></div></div>
+  <div class="grid">
+    <div class="pn s8" id="detProj"></div>
+    <div class="pn s4"><h3>Tingkat Akurasi Prediksi<button class="qi" data-g="mae" aria-label="Arti angka meleset">?</button></h3>
+      <p class="k">Rata-rata meleset, dalam poin. Makin kiri makin akurat. Klik baris.</p>
+      <p class="k leg2"><span><i class="dotf"></i>model</span><span><i class="doto"></i>tebakan sederhana</span></p>
+      <div id="chMae" class="cbox" style="--mw:400px;margin-top:10px"></div></div>
+    <div class="pn s12"><div class="hd"><div><h3>Seberapa yakin arah trennya?<button class="qi" data-g="tahan" aria-label="Arti cek ulang">?</button></h3><p class="k">Dicek ulang khusus post berisi teks (tanpa gambar/tautan)</p></div><b class="big" id="tahanN" style="font-size:40px">-</b></div><div id="tbTahan" class="tahan"></div></div>
+  </div>
+</section>
+
+<!-- MONITOR -->
+<section class="view" id="monitor">
+  <div class="hero">
+    <h1>Simulasi Pemantauan Real-Time<button class="qi" data-g="stream" aria-label="Cara kerja simulasi">?</button><br><span id="monSub">data lama diputar ulang per jam</span></h1>
+    <div class="ctrl"><button id="btnPlay" class="on">Jeda</button><button data-sp="900">1x</button><button data-sp="300" class="on">3x</button><button data-sp="90">10x</button><button id="btnUlang">Ulangi</button></div>
+  </div>
+  <p class="insight" id="insMon"></p>
+  <div class="replay"><span id="rpA">-</span><input type="range" id="slider" min="0" value="0" aria-label="Geser waktu replay"><span id="rpB">-</span></div>
+  <div class="grid">
+    <div class="pn s12 mrow">
+      <div><b class="big" id="mClock">-</b><p class="k">jam yang sedang diputar</p></div>
+      <div><b class="big" id="mCount">0</b><p class="k">post diproses</p></div>
+      <div><b class="big" id="mAlert" style="color:var(--amber)">0</b><p class="k" style="display:flex;align-items:center;gap:6px">lonjakan terdeteksi <button class="qi" data-g="lonjakan" aria-label="Batas lonjakan">?</button></p></div>
+    </div>
+    <div class="pn s8"><div class="hd"><div><h3>Post per jam, 3 hari terakhir</h3>
+      <p class="k leg2"><span><i style="background:#9887ef"></i>jam biasa</span><span><i style="background:#d4f65c"></i>jam sekarang</span><span><i style="background:#ffc24b"></i>ada lonjakan</span></p></div></div>
+      <div id="chJam" class="cbox" style="margin-top:12px"></div></div>
+    <div class="pn s4"><h3>Paling ramai 24 jam terakhir</h3><p class="k">Jumlah post per topik</p><div id="ls24" style="margin-top:8px"></div></div>
+    <div class="pn s12"><h3>Lonjakan terbaru</h3><p class="k">Klik baris untuk melompat ke jam itu.</p><div id="lsAlert"></div></div>
+  </div>
+</section>
+
+<div class="foot"><span>Sumber: arsip r/recruitinghell (Arctic Shift), diolah Kelompok 11 Analisis Big Data ITS</span><span>Prototipe tampilan, data hasil batch 2018–2026</span></div>
+</div>
+<div class="tip" id="tip"></div>
+<div class="scrim" id="scrim"></div>
+<div class="pop" id="pop" role="dialog" aria-labelledby="popH"><button class="x" id="popX" aria-label="Tutup">×</button><h4 id="popH"></h4><span class="tek" id="popT"></span><p><b>Maksudnya:</b> <span id="popM"></span></p><p><b>Cara bacanya:</b> <span id="popC"></span></p></div>
+
+<script>
+const D = __DATA__;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const k = (v, n = 1) => v.toFixed(n).replace(".", ",");
+const ribu = v => Math.round(v).toLocaleString("id-ID");
+const NS = "http://www.w3.org/2000/svg";
+const SINGKAT = {"Keluhan umum proses rekrutmen":"Keluhan umum","Lama mencari kerja":"Lama mencari kerja","Hiring manager dan keputusan akhir":"Hiring manager","Final round dan tawaran kerja":"Final round & offer","Email follow-up dan penolakan":"Email & penolakan","Pengalaman saat interview":"Pengalaman interview","Telepon dan jadwal dengan recruiter":"Telepon recruiter","Formulir lamaran, tes, dan ATS":"Formulir, tes & ATS","Background check":"Background check","LinkedIn, lowongan, dan scam":"LinkedIn & scam","Perilaku recruiter":"Perilaku recruiter","Syarat pengalaman entry level":"Syarat entry level"};
+const TAHAP = [["Melamar",["Formulir lamaran, tes, dan ATS","LinkedIn, lowongan, dan scam","Syarat pengalaman entry level"]],["Dihubungi",["Telepon dan jadwal dengan recruiter","Perilaku recruiter"]],["Interview",["Pengalaman saat interview","Hiring manager dan keputusan akhir"]],["Keputusan",["Final round dan tawaran kerja","Background check","Email follow-up dan penolakan"]],["Masih mencari",["Lama mencari kerja"]]];
+const DESKRIPSI = {
+  "Keluhan umum proses rekrutmen": "Keluhan campuran tentang proses melamar: gaji, posisi, recruiter, dan lamaran yang ditolak. Cluster paling besar dan paling umum.",
+  "Lama mencari kerja": "Cerita sudah berbulan-bulan sampai bertahun-tahun melamar tanpa hasil, sering disertai syarat pengalaman dan rasa putus asa, termasuk setelah terkena PHK.",
+  "Final round dan tawaran kerja": "Proses yang berlarut di tahap akhir: final round berkali-kali, tawaran lisan yang tidak kunjung tertulis, atau tawaran yang dibatalkan.",
+  "Hiring manager dan keputusan akhir": "Interview dengan hiring manager lalu menunggu keputusan. Banyak cerita ditolak atau tidak dikabari setelah tahap ini.",
+  "Email follow-up dan penolakan": "Menunggu balasan, mengirim email follow-up, dan menerima email penolakan, sering tanpa alasan.",
+  "Pengalaman saat interview": "Pengalaman di dalam interview: pertanyaan yang tidak relevan, interviewer yang tidak siap, atau tugas panjang tanpa bayaran.",
+  "Telepon dan jadwal dengan recruiter": "Telepon pertama dengan recruiter: jadwal dibatalkan, recruiter tidak muncul, atau panggilan yang ternyata penipuan.",
+  "Background check": "Masalah setelah menerima tawaran: background check (HireRight, Sterling), verifikasi riwayat kerja, dan tanggal mulai yang tertunda.",
+  "Formulir lamaran, tes, dan ATS": "Formulir lamaran yang panjang (misalnya Workday), tes kepribadian dan asesmen online, serta cover letter.",
+  "LinkedIn, lowongan, dan scam": "Lowongan di LinkedIn dan Indeed yang mencurigakan, recruiter palsu, dan lowongan yang tampaknya tidak benar-benar dibuka.",
+  "Perilaku recruiter": "Recruiter yang tidak membaca CV, menawarkan gaji rendah, atau menghubungi untuk posisi yang tidak cocok.",
+  "Syarat pengalaman entry level": "Posisi entry level yang meminta pengalaman bertahun-tahun atau gelar tertentu."
+};
+const ISUC = {"dampak mental":"#a78bfa","ghosting/rejection":"#ff7a93","seleksi tahap akhir":"#d4f65c","AI screening":"#67e0f0","ghost job":"#ffc24b","lainnya":"#3a3946"};
+const ARAH = {naik:"b-up",turun:"b-dn",stabil:"b-fl"};
+const BLN_PANJANG = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+const BLN = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+const bln = b => BLN[+b.slice(5,7)-1] + " " + b.slice(0,4);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const tip = $("#tip");
+const showTip = (e, h) => { tip.innerHTML = h; tip.style.left = e.clientX + "px"; tip.style.top = e.clientY + "px"; tip.style.opacity = 1; };
+const hideTip = () => tip.style.opacity = 0;
+const T = Object.fromEntries(D.topics.map(t => [t.nama, t]));
+const YI = y => D.tahun_idx.indexOf(String(y));
+
+function el(tag, attrs = {}, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const [a, v] of Object.entries(attrs)) e.setAttribute(a, v);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function svgIn(id, w, h) {
+  const box = document.getElementById(id); box.innerHTML = "";
+  return el("svg", {viewBox: `0 0 ${w} ${h}`, width: "100%", preserveAspectRatio: "xMidYMid meet"}, box);
+}
+function smooth(pts) {
+  if (pts.length < 2) return "";
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [x0, y0] = pts[Math.max(0, i - 1)], [x1, y1] = pts[i], [x2, y2] = pts[i + 1], [x3, y3] = pts[Math.min(pts.length - 1, i + 2)];
+    const c1x = x1 + (x2 - x0) / 6, c1y = y1 + (y2 - y0) / 6, c2x = x2 - (x3 - x1) / 6, c2y = y2 - (y3 - y1) / 6;
+    d += ` C${c1x},${c1y} ${c2x},${c2y} ${x2},${y2}`;
+  }
+  return d;
+}
+function drawIn(p) { const L = p.getTotalLength(); p.style.setProperty("--len", L); p.classList.add("draw"); }
+function countUp(node) {
+  const to = +node.dataset.count, dec = +(node.dataset.dec || 0), suf = node.dataset.suf || "";
+  const t0 = performance.now();
+  const step = t => { const p = Math.min(1, (t - t0) / 1200), e = 1 - Math.pow(1 - p, 3);
+    node.textContent = (dec ? k(to * e, dec) : ribu(to * e)) + suf; if (p < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+const defs = svg => {
+  const d = el("defs", {}, svg);
+  d.innerHTML = `<linearGradient id="gV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a78bfa" stop-opacity=".35"/><stop offset="1" stop-color="#a78bfa" stop-opacity="0"/></linearGradient>
+  <filter id="glow" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#22222b"/><line x1="0" y1="0" x2="0" y2="7" stroke="#3a3946" stroke-width="3"/></pattern>`;
+};
+
+/* ---------- RINGKASAN ---------- */
+let YEAR = 2026, ISU = null;
+let FOKUS = {kind: "isu", key: "dampak mental"}, STG = null;
+const VI = "#9887ef", LIME = "#d4f65c", GHOST = "#4a4958";
+const ISU_LIST = ["dampak mental", "ghosting/rejection", "seleksi tahap akhir", "AI screening", "ghost job", "lainnya"];
+const yrAvg = (ser, y) => { const ix = D.bulan.map((b, i) => b.startsWith(y) ? i : -1).filter(i => i >= 0); return ix.reduce((a, i) => a + ser[i], 0) / ix.length; };
+const sumSer = tps => D.bulan.map((_, i) => tps.reduce((a, t) => a + D.bul[t][i], 0));
+const topikIsu = isu => D.topics.filter(t => t.isu === isu).map(t => t.nama);
+const ISU_ARAH = Object.fromEntries(D.isu.map(i => [i.nama, i.arah]));
+
+function seriFokus() {
+  const {kind, key} = FOKUS;
+  if (kind === "topik") return {ser: D.bul[key], judul: key, jenis: `Topik, isu ${T[key].isu}`, arah: T[key].arah, titik: D.titik[key] || []};
+  if (kind === "tahap") { const tps = TAHAP.find(x => x[0] === key)[1]; return {ser: sumSer(tps), judul: `Tahap ${key.toLowerCase()}`, jenis: tps.map(t => SINGKAT[t]).join(", "), arah: null, titik: []}; }
+  const tps = topikIsu(key); return {ser: sumSer(tps), judul: `Isu ${key}`, jenis: tps.length === 1 ? `Topik utama: ${SINGKAT[tps[0]]}, termasuk kategori ${key}` : `Topik di kategori ini: ${tps.map(t => SINGKAT[t]).join(", ")}`, arah: ISU_ARAH[key], titik: []};
+}
+function setFokus(kind, key) {
+  if (kind === "isu") { FOKUS = {kind, key}; chartFokus(); return; }
+  const anggota = nm => TAHAP.find(x => x[0] === nm)[1];
+  if (kind === "tahap") { STG = STG === key ? null : key; if (STG) SEL = anggota(STG)[0]; }
+  else { SEL = key; if (STG && !anggota(STG).includes(key)) STG = null; }
+  chartTahap(); chartHeat(); listTopik(); detTopik();
+}
+
+function tabel(id, head, rows) {
+  const box = document.getElementById("tb" + id); box.textContent = "";
+  const t = document.createElement("table"), tr = document.createElement("tr");
+  head.forEach((h, i) => { const th = document.createElement("th"); th.textContent = h; if (i) th.className = "n"; tr.appendChild(th); });
+  t.appendChild(tr);
+  rows.forEach(r => { const tr2 = document.createElement("tr"); r.forEach((c, i) => { const td = document.createElement("td"); td.textContent = c; if (i) td.className = "n"; tr2.appendChild(td); }); t.appendChild(tr2); });
+  box.appendChild(t);
+}
+$$(".tbtn").forEach(b => b.onclick = () => {
+  const id = b.dataset.for, ch = document.getElementById("ch" + id), tb = document.getElementById("tb" + id), on = tb.style.display === "block";
+  tb.style.display = on ? "none" : "block"; ch.style.display = on ? "block" : "none"; const lg = document.getElementById("leg" + id); if (lg) lg.style.display = on ? "flex" : "none";
+  b.textContent = on ? "Tabel" : "Grafik";
+});
+function tipRow(color, val, label) { return `<span class="sw" style="background:${color}"></span><b>${val}</b> ${label}`; }
+function bindTip(node, html) {
+  node.setAttribute("tabindex", 0);
+  node.addEventListener("pointermove", e => showTip(e, html()));
+  node.addEventListener("pointerleave", hideTip);
+  node.addEventListener("focus", () => { const r = node.getBoundingClientRect(); showTip({clientX: r.left + r.width / 2, clientY: r.top}, html()); });
+  node.addEventListener("blur", hideTip);
+}
+
+/* panel utama: grafik fokus */
+function chartFokus() {
+  const F = seriFokus(), s = F.ser, n = s.length;
+  $("#fkKind").textContent = F.jenis; $("#fkTitle").textContent = F.judul;
+  const a = yrAvg(s, "2018"), z = yrAvg(s, String(YEAR)), d = z - a;
+  const arah = F.arah ? `<div><span class="badge ${ARAH[F.arah]}" style="font-size:15px;padding:6px 12px">${F.arah === "naik" ? "▲" : F.arah === "turun" ? "▼" : "■"} ${F.arah}</span><span>arah tren <button class="qi" data-g="mk" aria-label="Apa itu arah tren">?</button></span></div>` : "";
+  $("#fkStats").innerHTML = `<div><b class="big" style="font-size:46px">${k(z)}%</b><span>rata-rata ${YEAR}</span></div>
+    <div><b>${k(a)}%</b><span>rata-rata 2018</span></div>
+    <div><b style="color:${arahWarna(d)}">${d > 0 ? "+" : ""}${k(d)} poin</b><span>selisih</span></div>
+    ${F.titik.length ? `<div><b>${F.titik.map(bln).join(", ")}</b><span>titik balik <button class="qi" data-g="pelt" aria-label="Apa itu titik balik">?</button></span></div>` : ""}${arah}`;
+  const W = 860, H = 270, x0 = 40, x1 = W - 8, y0 = H - 28, y1 = 12, mx = Math.max(...s) * 1.12;
+  const svg = svgIn("chFokus", W, H); defs(svg);
+  const X = i => x0 + (x1 - x0) * i / (n - 1), Y = v => y0 - v / mx * (y0 - y1);
+  const step = mx > 40 ? 10 : mx > 20 ? 5 : mx > 8 ? 2 : 1;
+  for (let g = 0; g <= mx; g += step) { el("line", {x1: x0, x2: x1, y1: Y(g), y2: Y(g), stroke: "rgba(255,255,255,.07)"}, svg); el("text", {x: x0 - 8, y: Y(g) + 4, "text-anchor": "end", style: "font-variant-numeric:tabular-nums"}, svg).textContent = g + "%"; }
+  [["2018", .06], [String(YEAR), .1]].forEach(([y, op]) => { const i0 = D.bulan.indexOf(y + "-01"), i1 = D.bulan.lastIndexOf(D.bulan.filter(b => b.startsWith(y)).pop());
+    el("rect", {x: X(i0), y: y1, width: X(i1) - X(i0), height: y0 - y1, fill: `rgba(212,246,92,${op})`}, svg); });
+  const pts = s.map((v, i) => [X(i), Y(v)]);
+  el("path", {d: smooth(pts) + ` L${x1},${y0} L${x0},${y0} Z`, fill: "url(#gV)"}, svg);
+  drawIn(el("path", {d: smooth(pts), fill: "none", stroke: "#c9b8ff", "stroke-width": 2, filter: "url(#glow)"}, svg));
+  F.titik.forEach(b => { const i = D.bulan.indexOf(b); if (i < 0) return;
+    el("line", {x1: X(i), x2: X(i), y1, y2: y0, stroke: LIME, "stroke-dasharray": "4 5"}, svg);
+    el("text", {x: X(i) + 6, y: y1 + 14, style: `fill:${LIME};font-weight:600`}, svg).textContent = "titik ubah " + bln(b); });
+  D.tahun_idx.forEach(y => { const i = D.bulan.indexOf(y + "-01"); el("text", {x: X(i), y: H - 6, "text-anchor": "middle", style: y == YEAR || y == "2018" ? "fill:#f3f2f7;font-weight:600" : ""}, svg).textContent = y; });
+  el("circle", {cx: X(n - 1), cy: Y(s[n - 1]), r: 5, fill: "#c9b8ff"}, svg);
+  el("text", {x: X(n - 1) - 8, y: Y(s[n - 1]) - 12, "text-anchor": "end", style: "fill:#f3f2f7;font-weight:600"}, svg).textContent = k(s[n - 1]) + "%";
+  // crosshair: menempel ke bulan terdekat
+  const vline = el("line", {y1, y2: y0, stroke: "rgba(255,255,255,.35)", opacity: 0}, svg);
+  const dot = el("circle", {r: 6, fill: "#15151b", stroke: LIME, "stroke-width": 3, opacity: 0}, svg);
+  const hit = el("rect", {x: x0, y: 0, width: x1 - x0, height: H, fill: "transparent", tabindex: 0}, svg);
+  let cur = n - 1;
+  const show = (i, e) => { cur = i; vline.setAttribute("x1", X(i)); vline.setAttribute("x2", X(i)); vline.setAttribute("opacity", 1);
+    dot.setAttribute("cx", X(i)); dot.setAttribute("cy", Y(s[i])); dot.setAttribute("opacity", 1);
+    const lalu = i >= 12 ? `<small>${bln(D.bulan[i - 12])}: ${k(s[i - 12])}%</small>` : "";
+    const r = svg.getBoundingClientRect(); showTip(e || {clientX: r.left + X(i) / W * r.width, clientY: r.top + Y(s[i]) / H * r.height}, `${tipRow("#c9b8ff", k(s[i]) + "%", bln(D.bulan[i]))}${lalu}`); };
+  hit.addEventListener("pointermove", e => { const r = svg.getBoundingClientRect(), xx = (e.clientX - r.left) / r.width * W; show(Math.max(0, Math.min(n - 1, Math.round((xx - x0) / (x1 - x0) * (n - 1)))), e); });
+  hit.addEventListener("pointerleave", () => { vline.setAttribute("opacity", 0); dot.setAttribute("opacity", 0); hideTip(); });
+  hit.addEventListener("keydown", e => { if (e.key === "ArrowLeft") show(Math.max(0, cur - 1)); if (e.key === "ArrowRight") show(Math.min(n - 1, cur + 1)); });
+  tabel("Fokus", ["Tahun", "Rata-rata porsi (%)"], D.tahun_idx.map(y => [y, k(yrAvg(s, y))]));
+}
+
+/* warna arti: naik = perlu perhatian, turun = membaik */
+const UP = "#F4B400", DN = "#5EC4B6", FL = "#B4B8B6";
+const arahWarna = d => d > 0.05 ? UP : d < -0.05 ? DN : FL;
+const panah = d => d > 0.05 ? "▲ +" : d < -0.05 ? "▼ " : "■ ";
+
+/* jalur rekrutmen: dua batang per tahap, nilai tertulis di keduanya */
+function chartTahap() {
+  const W = 440, H = 390, svg = svgIn("chTahap", W, H), xL = 34, y0 = H - 54, top = 30, gap = (W - xL) / 5, bw = 26;
+  const vals = TAHAP.map(([nm, tps]) => [nm, tps, tps.reduce((a, t) => a + yrAvg(D.bul[t], "2018"), 0), tps.reduce((a, t) => a + yrAvg(D.bul[t], String(YEAR)), 0)]);
+  const mx = Math.ceil(Math.max(...vals.flatMap(v => [v[2], v[3]])) / 5) * 5, Y = v => y0 - v / mx * (y0 - top);
+  for (let g = 0; g <= mx; g += 5) {
+    el("line", {x1: xL, x2: W, y1: Y(g), y2: Y(g), stroke: g ? "rgba(255,255,255,.06)" : "rgba(255,255,255,.16)"}, svg);
+    el("text", {x: xL - 6, y: Y(g) + 4, "text-anchor": "end", style: "font-size:11.5px;font-variant-numeric:tabular-nums"}, svg).textContent = g + "%";
+  }
+  vals.forEach(([nm, tps, a, z], j) => {
+    const cx = xL + gap * j + gap / 2, sel = STG === nm, redup = STG && STG !== nm;
+    const g = el("g", {class: "mk" + (redup ? " dim" : ""), role: "button", "aria-label": `${nm}: ${k(a)} persen di 2018, ${k(z)} persen di ${YEAR}`}, svg);
+    el("rect", {x: cx - gap / 2 + 2, y: top - 22, width: gap - 4, height: y0 - top + 76, fill: "transparent"}, g);
+    el("rect", {x: cx - bw - 2, y: Y(a), width: bw, height: y0 - Y(a), rx: 4, fill: GHOST, class: "grow", style: `animation-delay:${j * 70}ms`}, g);
+    el("rect", {x: cx + 2, y: Y(z), width: bw, height: y0 - Y(z), rx: 4, fill: sel ? LIME : VI, class: "grow", style: `animation-delay:${j * 70 + 100}ms`}, g);
+    el("text", {x: cx - bw / 2 - 2, y: Y(a) - 7, "text-anchor": "middle", style: "fill:#b9b8c6;font-size:11.5px;font-weight:600"}, g).textContent = k(a);
+    el("text", {x: cx + bw / 2 + 2, y: Y(z) - 7, "text-anchor": "middle", style: `fill:${sel ? LIME : "#f3f2f7"};font-size:12px;font-weight:700`}, g).textContent = k(z);
+    el("text", {x: cx, y: y0 + 20, "text-anchor": "middle", style: `fill:${sel ? LIME : "#f3f2f7"};font-size:12.5px;font-weight:${sel ? 700 : 500}`}, g).textContent = nm;
+    const d = z - a;
+    el("text", {x: cx, y: y0 + 39, "text-anchor": "middle", style: `fill:${arahWarna(d)};font-size:12px;font-weight:700`}, g).textContent = panah(d) + k(d);
+    bindTip(g, () => `${tipRow(sel ? LIME : VI, k(z) + "%", YEAR)}<br>${tipRow(GHOST, k(a) + "%", "2018")}<small>${tps.map(t => SINGKAT[t]).join(", ")}</small>`);
+    g.addEventListener("click", () => setFokus("tahap", nm));
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setFokus("tahap", nm); } });
+  });
+  tabel("Tahap", ["Tahap", "2018 (%)", YEAR + " (%)", "Selisih (poin)"], vals.map(([nm, , a, z]) => [nm, k(a), k(z), (z - a > 0 ? "+" : "") + k(z - a)]));
+}
+
+/* isu besar: "lainnya" bisa disembunyikan supaya 5 isu tidak tergencet */
+let LAIN = false;
+function chartIsu() {
+  const yi = YI(YEAR), semua = ISU_LIST.map(n => ({n, a: D.isu_tahun[n][0], z: D.isu_tahun[n][yi]}));
+  const rows = semua.filter(r => LAIN || r.n !== "lainnya").sort((p, q) => (p.n === "lainnya") - (q.n === "lainnya") || q.z - p.z);
+  const top = Math.max(...rows.flatMap(r => [r.a, r.z])), step = top > 30 ? 20 : (document.getElementById("chIsu").clientWidth || 540) < 460 ? 10 : 5, mx = Math.ceil(top * 1.12 / step) * step;
+  const cw = document.getElementById("chIsu").clientWidth || 540, W = Math.max(320, Math.min(540, cw)), sempit = W < 460;
+  const rh = 58, H = rows.length * rh + 26, x0 = sempit ? 150 : 200, x1 = W - 70, svg = svgIn("chIsu", W, H);
+  const X = v => x0 + v / mx * (x1 - x0);
+  for (let g = 0; g <= mx; g += step) { el("line", {x1: X(g), x2: X(g), y1: 0, y2: H - 24, stroke: "rgba(255,255,255,.06)"}, svg); el("text", {x: X(g), y: H - 5, "text-anchor": "middle", style: "font-variant-numeric:tabular-nums"}, svg).textContent = g + "%"; }
+  rows.forEach((r, i) => {
+    const y = i * rh + 22, sel = ISU === r.n, redup = ISU && !sel, sisa = r.n === "lainnya";
+    const g = el("g", {class: "mk" + (redup ? " dim" : ""), role: "button", "aria-label": `${r.n}: ${k(r.a)} persen di 2018, ${k(r.z)} persen di ${YEAR}`}, svg);
+    el("rect", {x: 0, y: y - rh / 2, width: W, height: rh, fill: sel ? "rgba(212,246,92,.07)" : "transparent", rx: 12}, g);
+    const sub = sisa ? (sempit ? "topik campuran" : "tidak masuk isu mana pun") : r.n === "seleksi tahap akhir" ? (sempit ? "dari data" : "muncul dari data, bukan berita") : "";
+    el("text", {x: 8, y: sub ? y - 2 : y + 4, style: `fill:${sel ? LIME : sisa ? "#c4c3d1" : "#f3f2f7"};font-size:${sempit ? 13 : 14}px;font-weight:${sel ? 700 : 500}`}, g).textContent = r.n;
+    if (sub) el("text", {x: 8, y: y + 15, style: "font-size:11.5px"}, g).textContent = sub;
+    const d = r.z - r.a, c = sel ? LIME : sisa ? GHOST : VI;
+    el("line", {x1: X(Math.min(r.a, r.z)), x2: X(Math.max(r.a, r.z)), y1: y, y2: y, stroke: c, "stroke-width": 3, opacity: .6}, g);
+    el("circle", {cx: X(r.a), cy: y, r: 6, fill: "#15151b", stroke: "#a9a8b8", "stroke-width": 2}, g);
+    el("circle", {cx: X(r.z), cy: y, r: 7.5, fill: sel ? LIME : sisa ? "#77768a" : VI, stroke: "#15151b", "stroke-width": 2}, g);
+    const tx = el("text", {x: X(Math.max(r.a, r.z)) + 14, y: y + 5, style: "fill:#f3f2f7;font-weight:600;font-size:13px"}, g);
+    tx.textContent = k(r.z) + "% ";
+    const ts = document.createElementNS(NS, "tspan"); ts.setAttribute("style", `fill:${{naik: UP, turun: DN}[ISU_ARAH[r.n]] || FL};font-size:12px`); ts.textContent = (d > 0.05 ? "+" : "") + k(d); tx.appendChild(ts);
+    bindTip(g, () => `${tipRow(VI, k(r.z) + "%", YEAR)}<br>${tipRow("#a9a8b8", k(r.a) + "%", "2018")}<small>${topikIsu(r.n).map(t => SINGKAT[t]).join(", ")}</small>`);
+    const pilih = () => { ISU = sel ? null : r.n; syncIsu(); setFokus("isu", ISU || "dampak mental"); chartIsu(); };
+    g.addEventListener("click", pilih); g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pilih(); } });
+  });
+  const ln = semua.find(r => r.n === "lainnya");
+  $("#isuNote").textContent = LAIN ? "" : `“Lainnya” (topik campuran, ${k(ln.a)}% → ${k(ln.z)}%) disembunyikan supaya 5 isu terlihat jelas.`;
+  $("#btnLain").textContent = LAIN ? "Sembunyikan lainnya" : "Tampilkan lainnya";
+  tabel("Isu", ["Isu", "2018 (%)", YEAR + " (%)", "Arah tren"], semua.map(r => [r.n, k(r.a), k(r.z), ISU_ARAH[r.n]]));
+  $$(".yrTxt").forEach(n => n.textContent = YEAR);
+}
+
+/* peta porsi topik: Keluhan umum bisa disembunyikan agar skala warna tidak didominasi */
+let UMUM_ON = false;
+function chartHeat() {
+  const order = D.topics.map(t => t.nama).filter(t => UMUM_ON || t !== "Keluhan umum proses rekrutmen");
+  const yrs = D.tahun_idx, cw = 44, ch = 26, lw = 160, yi = YI(YEAR);
+  const W = lw + yrs.length * (cw + 3) + 74, H = order.length * (ch + 3) + 24, svg = svgIn("chHeat", W, H);
+  const MX = Math.max(...order.flatMap(t => D.tahun[t]));
+  const col = v => { const t = Math.sqrt(Math.min(1, v / MX)), L = 18 + t * 64; return `hsl(250 ${50 + t * 35}% ${L}%)`; };
+  order.forEach((t, r) => {
+    const y = r * (ch + 3), sel = SEL === t, redup = STG && !TAHAP.find(x => x[0] === STG)[1].includes(t);
+    const g = el("g", {class: "mk" + (redup ? " dim" : ""), role: "button", "aria-label": SINGKAT[t]}, svg);
+    el("rect", {x: 0, y: y - 1, width: W, height: ch + 2, rx: 8, fill: sel ? "rgba(212,246,92,.08)" : "transparent"}, g);
+    el("text", {x: 8, y: y + 17, style: `fill:${sel ? LIME : "#dcdae8"};font-size:12.5px;font-weight:${sel ? 700 : 400}`}, g).textContent = SINGKAT[t];
+    yrs.forEach((yy, c) => {
+      const v = D.tahun[t][c], x = lw + c * (cw + 3);
+      const cell = el("rect", {x, y, width: cw, height: ch, rx: 4, fill: col(v), stroke: c === yi || c === 0 ? "rgba(255,255,255,.55)" : "none", "stroke-width": 1.2, style: `opacity:0;animation:fade .45s ${(r + c) * 18}ms forwards`}, g);
+      cell.addEventListener("pointermove", e => showTip(e, `<b>${k(v)}%</b> ${SINGKAT[t]}<small>${yy}</small>`)); cell.addEventListener("pointerleave", hideTip);
+    });
+    const d = D.tahun[t][yi] - D.tahun[t][0];
+    el("text", {x: W - 4, y: y + 17, "text-anchor": "end", style: `fill:${arahWarna(d)};font-weight:700;font-size:12.5px;font-variant-numeric:tabular-nums`}, g).textContent = panah(d) + k(d);
+    g.addEventListener("click", () => setFokus("topik", t));
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setFokus("topik", t); } });
+  });
+  yrs.forEach((y, c) => el("text", {x: lw + c * (cw + 3) + cw / 2, y: H - 4, "text-anchor": "middle", style: c === yi || c === 0 ? "fill:#f3f2f7;font-weight:600" : ""}, svg).textContent = y);
+  $("#legHeat").innerHTML = `<span>0%</span><span class="ramp" style="background:linear-gradient(90deg,${[0, .02, .05, .1, .2, .35, .55, .8, 1].map(f => col(f * MX)).join(",")})"></span><span>${k(MX, 0)}%</span><span style="margin-left:10px">Kotak bergaris: 2018 dan ${YEAR}. Kanan: selisih poin.</span>`;
+  $("#btnUmum").textContent = UMUM_ON ? "Sembunyikan Keluhan umum" : "Tampilkan Keluhan umum";
+  tabel("Heat", ["Topik", ...yrs], D.topics.map(t => [SINGKAT[t.nama], ...D.tahun[t.nama].map(v => k(v))]));
+}
+
+function syncIsu() { $$("#fIsu button").forEach(b => b.classList.toggle("on", (b.dataset.i || null) === ISU)); }
+function buildFilters() {
+  $("#fYear").innerHTML = $("#fYear2").innerHTML = D.tahun_idx.slice(1).map(y => `<button data-y="${y}" class="${+y === YEAR ? "on" : ""}">${y}</button>`).join("");
+  $$("#fYear button, #fYear2 button").forEach(b => b.onclick = () => { YEAR = +b.dataset.y; $$("#fYear button, #fYear2 button").forEach(x => x.classList.toggle("on", x.dataset.y === b.dataset.y)); chartFokus(); chartTahap(); chartIsu(); chartHeat(); });
+  $("#fIsu").innerHTML = `<button class="on" data-i="">Semua</button>` + ISU_LIST.map(i => `<button data-i="${i}">${i}</button>`).join("");
+  $$("#fIsu button").forEach(b => b.onclick = () => { ISU = b.dataset.i || null; syncIsu(); setFokus("isu", ISU || "dampak mental"); chartIsu(); });
+  $("#fReset").onclick = () => { YEAR = 2026; ISU = null; buildFilters(); setFokus("isu", "dampak mental"); chartIsu(); chartTahap(); chartHeat(); };
+}
+function chartVol() {
+  const per = {}; D.volume.forEach(v => per[v.b.slice(0, 4)] = (per[v.b.slice(0, 4)] || 0) + v.n);
+  const ys = Object.keys(per).sort(), akhir = D.volume[D.volume.length - 1].b, parsial = !akhir.endsWith("-12");
+  const W = 620, H = 240, xL = 44, y0 = H - 26, top = 26, mxv = Math.max(...Object.values(per)), step = mxv > 20000 ? 10000 : 5000, mx = Math.ceil(mxv * 1.08 / step) * step;
+  const gap = (W - xL) / ys.length, bw = gap * .56, Y = v => y0 - v / mx * (y0 - top), svg = svgIn("chVol", W, H);
+  for (let g = 0; g <= mx; g += step) {
+    el("line", {x1: xL, x2: W, y1: Y(g), y2: Y(g), stroke: g ? "rgba(255,255,255,.06)" : "rgba(255,255,255,.16)"}, svg);
+    el("text", {x: xL - 6, y: Y(g) + 4, "text-anchor": "end", style: "font-size:11.5px"}, svg).textContent = g ? (g / 1000) + " rb" : "0";
+  }
+  ys.forEach((y, i) => {
+    const h = y0 - Y(per[y]), x = xL + gap * i + (gap - bw) / 2, last = parsial && y === ys[ys.length - 1];
+    const g = el("g", {class: "mk"}, svg);
+    el("rect", {x: xL + gap * i, y: top - 10, width: gap, height: y0 - top + 10, fill: "transparent"}, g);
+    el("rect", {x, y: y0 - h, width: bw, height: h, rx: 4, fill: VI, opacity: last ? .55 : 1, class: "grow", style: `animation-delay:${i * 60}ms`}, g);
+    el("text", {x: x + bw / 2, y: y0 - h - 7, "text-anchor": "middle", style: "fill:#f3f2f7;font-size:12px;font-weight:600"}, g).textContent = (per[y] >= 1000 ? k(per[y] / 1000, 1) + " rb" : per[y]) + (last ? "*" : "");
+    el("text", {x: x + bw / 2, y: H - 6, "text-anchor": "middle"}, g).textContent = y;
+    bindTip(g, () => `<b>${ribu(per[y])} post</b> ${y}${last ? `<small>baru sampai ${bln(akhir)}</small>` : ""}`);
+  });
+  $("#volNote").textContent = parsial ? `* ${akhir.slice(0, 4)} baru sampai ${BLN_PANJANG[+akhir.slice(5) - 1]}, bukan turun.` : "";
+  tabel("Vol", ["Tahun", "Jumlah post"], ys.map(y => [y + (parsial && y === ys[ys.length - 1] ? ` (s.d. ${bln(akhir)})` : ""), ribu(per[y])]));
+}
+function ringkasan() { buildFilters(); chartFokus(); chartTahap(); chartIsu(); chartHeat(); chartVol(); }
+
+/* ---------- TOPIK ---------- */
+let SEL = "Lama mencari kerja";
+function listTopik() {
+  $("#lsTopik").innerHTML = D.topics.map(t => {
+    const s = D.tahun[t.nama], mx = Math.max(...s), mn = Math.min(...s), pts = s.map((v, i) => `${(i * 8.5 + 1).toFixed(1)},${(22 - (v - mn) / ((mx - mn) || 1) * 19).toFixed(1)}`).join(" ");
+    const luar = STG && !TAHAP.find(x => x[0] === STG)[1].includes(t.nama);
+    return `<div class="ti ${t.nama === SEL ? "on" : ""} ${luar ? "dim" : ""}" data-t="${t.nama}" role="button" tabindex="0"><span class="n">${SINGKAT[t.nama]}</span>
+    <svg width="70" height="24" viewBox="0 0 70 24" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${t.arah === "naik" ? UP : t.arah === "turun" ? DN : FL}" stroke-width="2" stroke-linejoin="round"/></svg>
+    <span class="v" style="text-align:right">${k(t.z)}%</span></div>`;
+  }).join("");
+  $$("#lsTopik .ti").forEach(n => { n.onclick = () => setFokus("topik", n.dataset.t); n.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setFokus("topik", n.dataset.t); } }; });
+  $("#lsNote").innerHTML = STG ? `Tahap ${STG.toLowerCase()} disorot. <button class="ghost" id="stgAll" style="padding:3px 10px;font-size:12.5px">Tampilkan semua</button>` : "Rata-rata 2026 dan arah trennya";
+  if (STG) $("#stgAll").onclick = () => setFokus("tahap", STG);
+}
+const kataUnik = t => { const lihat = new Set(); return (D.kata10[t] || T[t].kata).filter(w => { const s = w.toLowerCase().replace(/ies$/, "y").replace(/(ed|s)$/, ""); if (lihat.has(s)) return false; lihat.add(s); return true; }).slice(0, 6); };
+function detTopik() {
+  const t = T[SEL], tu = D.titik[SEL] || [], kata = kataUnik(SEL), ikon = t.arah === "naik" ? "▲" : t.arah === "turun" ? "▼" : "■";
+  $("#detTopik").innerHTML = `<div class="hd"><div><span class="pill">kategori ${t.isu}</span><h2 class="h2">${SEL}</h2></div><span style="display:flex;align-items:center;gap:8px"><span class="badge ${ARAH[t.arah]}" style="font-size:14px;padding:7px 14px">${ikon} ${t.arah}</span><button class="qi" data-g="mk" aria-label="Arti arah tren">?</button></span></div>
+  <p class="desk">${DESKRIPSI[SEL] || ""}</p>
+  <div class="stat"><div><b>${k(t.z)}%</b><span>rata-rata 2026</span></div><div><b>${k(t.a)}%</b><span>rata-rata 2018</span></div><div><b style="color:${arahWarna(t.slope)}">${t.slope > 0 ? "+" : ""}${k(t.slope, 2)}</b><span>poin per tahun</span></div><div><b>${ribu(t.jumlah)}</b><span>post</span></div><div><b>${tu.length ? tu.map(b => bln(b)).join(", ") : "-"}</b><span>titik balik <button class="qi" data-g="pelt" aria-label="Arti titik balik">?</button></span></div></div>
+  <div id="chTopik" class="cbox" style="margin-top:18px"></div>
+  <div class="two">
+  <div><h3>Kata yang sering muncul</h3><div class="chips" style="margin-top:12px">${kata.map((w, i) => `<span class="word" style="font-size:${20 - i * 1.2}px;color:${i < 2 ? "#d4f65c" : "#f3f2f7"}">${esc(w)}</span>`).join("")}</div></div>
+  <div><h3>Contoh judul post (2025–2026)</h3>${(D.contoh[SEL] || []).slice(0, 3).map(j => `<div class="quote">${esc(j)}</div>`).join("") || '<p class="empty">Belum ada contoh untuk topik ini.</p>'}
+  <p class="k" style="margin-top:10px">Judul asli dari Reddit (bahasa Inggris). Ringkasan isinya ada di deskripsi topik di atas.</p></div></div>`;
+  const W = 880, H = 230, x0 = 40, x1 = W - 6, y0 = H - 24, y1 = 14, s = D.bul[SEL], n = s.length, top = Math.max(...s), st = top > 20 ? 5 : top > 8 ? 2 : 1, mx = Math.ceil(top * 1.1 / st) * st;
+  const svg = svgIn("chTopik", W, H); defs(svg);
+  const X = i => x0 + (x1 - x0) * i / (n - 1), Y = v => y0 - v / mx * (y0 - y1);
+  for (let g = 0; g <= mx; g += st) { el("line", {x1: x0, x2: x1, y1: Y(g), y2: Y(g), stroke: "rgba(255,255,255,.06)"}, svg); el("text", {x: x0 - 8, y: Y(g) + 4, "text-anchor": "end", style: "font-size:11.5px"}, svg).textContent = g + "%"; }
+  const pts = s.map((v, i) => [X(i), Y(v)]);
+  el("path", {d: smooth(pts) + ` L${x1},${y0} L${x0},${y0} Z`, fill: "url(#gV)"}, svg);
+  drawIn(el("path", {d: smooth(pts), fill: "none", stroke: "#c9b8ff", "stroke-width": 2.2, filter: "url(#glow)"}, svg));
+  tu.forEach(b => { const i = D.bulan.indexOf(b); if (i >= 0) { el("line", {x1: X(i), x2: X(i), y1, y2: y0, stroke: LIME, "stroke-dasharray": "4 5"}, svg); el("text", {x: X(i) + 6, y: y1 + 4, style: `fill:${LIME};font-weight:600`}, svg).textContent = "titik balik " + bln(b); } });
+  D.tahun_idx.forEach(y => { const i = D.bulan.indexOf(y + "-01"); el("text", {x: X(i), y: H - 2, "text-anchor": "middle"}, svg).textContent = y; });
+}
+
+/* ---------- TREN & PROYEKSI ---------- */
+let SELP = "Email follow-up dan penolakan";
+function pilihProj(t) { SELP = t; chipsTren(); detProj(); chartMae(); }
+function chipsTren() {
+  $("#chipTren").innerHTML = D.topics.map(t => `<button class="chip ${t.nama === SELP ? "on" : ""}" data-t="${t.nama}">${SINGKAT[t.nama]}</button>`).join("");
+  $$("#chipTren .chip").forEach(c => c.onclick = () => pilihProj(c.dataset.t));
+}
+function detProj() {
+  const p = D.proj_all[SELP], s = D.bul[SELP].slice(-36), sb = D.bulan.slice(-36), L = s.length, last = s[L - 1], t = T[SELP], tu = D.titik[SELP] || [];
+  const d = p.nilai[5] - p.nilai[0], arahP = Math.abs(d) < 0.5 ? ["Cenderung mendatar", "b-fl"] : d > 0 ? ["Cenderung naik", "b-up"] : ["Cenderung turun", "b-dn"];
+  const lalu = t.arah === "stabil" ? "relatif stabil" : `cenderung ${t.arah}` + (tu.length ? ` sejak ${bln(tu[tu.length - 1])}` : "");
+  const depan = p.pakai ? (Math.abs(d) < 0.5 ? `diperkirakan mendatar di sekitar ${k((p.nilai[0] + p.nilai[5]) / 2)}%` : `diperkirakan ${d > 0 ? "naik" : "turun"} ke sekitar ${k(p.nilai[5])}%`) + " dalam 6 bulan ke depan"
+    : `perkiraan terbaik untuk 6 bulan ke depan tetap di sekitar ${k(last)}% (angka bulan terakhir)`;
+  const atas = p.pakai
+    ? `<div><b style="color:${LIME}">${k(p.nilai[0])}%</b><span>perkiraan ${bln(p.bulan[0])}</span></div><div><b>${k(p.nilai[5])}%</b><span>perkiraan ${bln(p.bulan[5])}</span></div><div><span class="badge ${arahP[1]}" style="font-size:14px;padding:6px 12px;margin-top:4px">${arahP[0]}</span><span>6 bulan ke depan</span></div>`
+    : `<div><b>${k(last)}%</b><span>perkiraan = angka ${bln(sb[L - 1])}</span></div>`;
+  $("#detProj").innerHTML = `<div class="hd"><div><h3>${SELP}</h3><p class="k">3 tahun terakhir + perkiraan 6 bulan</p></div>
+  <div style="display:flex;align-items:center;gap:8px"><span class="badge ${p.pakai ? "b-mo" : "b-fl"}" style="font-size:14px;padding:7px 14px">${p.pakai ? "pakai model" : "pakai tebakan sederhana"}</span><button class="qi" data-g="naive" aria-label="Model atau tebakan sederhana">?</button></div></div>
+  <p class="lead">Keluhan “${SINGKAT[SELP].toLowerCase()}” ${lalu}, dan ${depan}.</p>
+  <div class="stat">${atas}<div><b>${k(p.s, 2)} poin</b><span>meleset (model) <button class="qi" data-g="mae" aria-label="Arti meleset">?</button></span></div><div><b>${k(p.n, 2)} poin</b><span>meleset (tebakan sederhana)</span></div></div>
+  <div id="chProj" class="cbox" style="margin-top:16px"></div>
+  <p class="k leg2" style="margin-top:8px"><span><i style="background:#c9b8ff"></i>data asli</span>${p.pakai ? `<span><i style="background:${LIME}"></i>perkiraan</span><span><i style="background:rgba(212,246,92,.35)"></i>rentang kemungkinan <button class="qi" data-g="band" aria-label="Arti rentang kemungkinan">?</button></span>` : `<span><i style="background:${LIME}"></i>tebakan sederhana (angka terakhir)</span>`}</p>`;
+  const W = 880, H = 260, x0 = 40, x1 = W - 6, y0 = H - 24, y1 = 14, n = L + 6;
+  const top = Math.max(...s, ...(p.pakai ? p.b80.map(b => b[1]) : [])), st = top > 20 ? 5 : top > 8 ? 2 : 1, mx = Math.ceil(top * 1.1 / st) * st;
+  const svg = svgIn("chProj", W, H); defs(svg);
+  const X = i => x0 + (x1 - x0) * i / (n - 1), Y = v => y0 - v / mx * (y0 - y1);
+  for (let g = 0; g <= mx; g += st) { el("line", {x1: x0, x2: x1, y1: Y(g), y2: Y(g), stroke: "rgba(255,255,255,.06)"}, svg); el("text", {x: x0 - 8, y: Y(g) + 4, "text-anchor": "end", style: "font-size:11.5px"}, svg).textContent = g + "%"; }
+  el("rect", {x: X(L - 1), y: y1, width: x1 - X(L - 1), height: y0 - y1, fill: "rgba(212,246,92,.04)"}, svg);
+  const pts = s.map((v, i) => [X(i), Y(v)]);
+  el("path", {d: smooth(pts) + ` L${X(L - 1)},${y0} L${x0},${y0} Z`, fill: "url(#gV)"}, svg);
+  drawIn(el("path", {d: smooth(pts), fill: "none", stroke: "#c9b8ff", "stroke-width": 2.2}, svg));
+  if (p.pakai) {
+    const up = p.b80.map((b, i) => [X(L + i), Y(b[1])]), dn = p.b80.map((b, i) => [X(L + i), Y(b[0])]).reverse();
+    el("path", {d: `M${X(L - 1)},${Y(last)} L` + up.map(q => q.join(",")).join(" L") + " L" + dn.map(q => q.join(",")).join(" L") + " Z", fill: "rgba(212,246,92,.16)"}, svg);
+    el("path", {d: smooth([[X(L - 1), Y(last)], ...p.nilai.map((v, i) => [X(L + i), Y(v)])]), fill: "none", stroke: LIME, "stroke-width": 2.6, "stroke-dasharray": "6 6", filter: "url(#glow)"}, svg);
+    p.nilai.forEach((v, i) => { const c = el("circle", {cx: X(L + i), cy: Y(v), r: 5, fill: "#0b0b0f", stroke: LIME, "stroke-width": 2.5, tabindex: 0}, svg);
+      bindTip(c, () => `${bln(p.bulan[i])}: <b>${k(v)}%</b><small>kemungkinan ${k(p.b80[i][0])}–${k(p.b80[i][1])}%</small>`); });
+  } else {
+    el("line", {x1: X(L - 1), x2: X(n - 1), y1: Y(last), y2: Y(last), stroke: LIME, "stroke-width": 2.4, "stroke-dasharray": "6 6"}, svg);
+  }
+  el("text", {x: X(L - 1) + 8, y: y1 + 4, style: `fill:${LIME};font-weight:600`}, svg).textContent = "perkiraan";
+  [0, 12, 24, 35].forEach(i => el("text", {x: X(i), y: H - 2, "text-anchor": "middle"}, svg).textContent = bln(sb[i]));
+  el("text", {x: X(n - 1), y: H - 2, "text-anchor": "end"}, svg).textContent = bln(p.bulan[5]);
+}
+function chartMae() {
+  const M = Object.entries(D.proj_all).map(([nm, v]) => ({nm, ...v})).sort((a, b) => (b.n - b.s) - (a.n - a.s));
+  const mx = Math.ceil(Math.max(...M.flatMap(m => [m.s, m.n])));
+  const W = 440, rh = 32, H = M.length * rh + 40, x0 = 150, x1 = W - 82, svg = svgIn("chMae", W, H), X = v => x0 + v / mx * (x1 - x0), yb = M.length * rh + 6;
+  for (let g = 0; g <= mx; g++) { el("line", {x1: X(g), x2: X(g), y1: 0, y2: yb, stroke: "rgba(255,255,255,.07)"}, svg); el("text", {x: X(g), y: yb + 16, "text-anchor": "middle", style: "font-size:11.5px"}, svg).textContent = g; }
+  el("text", {x: x1 + 8, y: yb + 16, style: "font-size:11.5px"}, svg).textContent = "poin";
+  M.forEach((m, r) => {
+    const y = r * rh + 16, sx = X(m.s), nx = X(m.n), c = m.pakai ? LIME : "#a3a2b2", sel = m.nm === SELP;
+    const g = el("g", {class: "mk", role: "button", "aria-label": `${SINGKAT[m.nm]}: model meleset ${k(m.s, 2)} poin, tebakan sederhana ${k(m.n, 2)} poin`}, svg);
+    el("rect", {x: 0, y: y - rh / 2 + 1, width: W, height: rh - 2, rx: 8, fill: sel ? "rgba(152,135,239,.16)" : "transparent"}, g);
+    el("text", {x: 6, y: y + 4, style: `fill:${sel ? "#fff" : "#e6e4f0"};font-size:12.5px;font-weight:${sel ? 700 : 400}`}, g).textContent = SINGKAT[m.nm];
+    el("line", {x1: Math.min(sx, nx), x2: Math.max(sx, nx), y1: y, y2: y, stroke: c, "stroke-width": 2, opacity: .55}, g);
+    el("circle", {cx: nx, cy: y, r: 5, fill: "#15151b", stroke: "#c4c3d1", "stroke-width": 2}, g);
+    el("circle", {cx: sx, cy: y, r: 6, fill: c}, g);
+    el("text", {x: W - 4, y: y + 4, "text-anchor": "end", style: `fill:${m.pakai ? LIME : "#d2d1dc"};font-weight:600;font-size:12px`}, g).textContent = m.pakai ? "model" : "sederhana";
+    bindTip(g, () => `<b>${SINGKAT[m.nm]}</b><small>model ${k(m.s, 2)} poin, tebakan sederhana ${k(m.n, 2)} poin</small>`);
+    g.addEventListener("click", () => pilihProj(m.nm));
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pilihProj(m.nm); } });
+  });
+}
+function tbTahan() {
+  $("#tbTahan").innerHTML = D.topics.map(t => { const tx = D.teks[t.nama], sama = tx === t.arah;
+    return `<div class="tc ${sama ? "" : "beda"}"><div class="tn">${SINGKAT[t.nama]}${sama ? "" : '<span class="bd">beda</span>'}</div>
+    <div class="ts">semua post <b>${t.arah}</b>, post berteks <b class="${sama ? "" : "am"}">${tx}</b></div></div>`; }).join("");
+}
+
+/* ---------- MONITOR ---------- */
+const SF = D.stream_full, TOP = Object.keys(SINGKAT);
+let pos = 0, total = 0, alerts = [], timer = null, speed = 300;
+const histTop = Object.fromEntries(TOP.map(t => [t, []]));
+const jamTot = [];
+function resetStream() { pos = 0; total = 0; alerts = []; jamTot.length = 0; TOP.forEach(t => histTop[t] = []); }
+function langkah() {
+  if (pos >= SF.length) resetStream();
+  const h = SF[pos++]; let tot = 0, adaAlert = false;
+  TOP.forEach(t => {
+    const n = h.t[t] || 0, prev = histTop[t].slice(-24);
+    if (prev.length >= 24) {
+      const m = prev.reduce((a, b) => a + b, 0) / prev.length, sd = Math.sqrt(prev.reduce((a, b) => a + (b - m) ** 2, 0) / prev.length);
+      if (n > m + 2 * sd && n >= 8) { alerts.unshift({j: h.j, t, n, batas: m + 2 * sd}); adaAlert = true; }
+    }
+    histTop[t].push(n); tot += n;
+  });
+  total += tot; jamTot.push({j: h.j, n: tot, a: adaAlert});
+}
+function tick() { if (!SF.length) return; langkah(); renderMonitor(); }
+function lompatKe(i) { if (!SF.length) return; resetStream(); i = Math.max(0, Math.min(SF.length - 1, i)); while (pos <= i) langkah(); renderMonitor(); }
+const fmtJam = j => { const d = new Date(j); return `${String(d.getUTCDate()).padStart(2, "0")} ${BLN[d.getUTCMonth()]} ${d.getUTCFullYear()}, ${String(d.getUTCHours()).padStart(2, "0")}:00`; };
+const fmtTgl = j => { const d = new Date(j); return `${d.getUTCDate()} ${BLN[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+function renderMonitor() {
+  const last = jamTot[jamTot.length - 1]; if (!last) return;
+  $("#mClock").textContent = fmtJam(last.j).replace(/ \d{4},/, ","); $("#navClock").textContent = fmtJam(last.j).replace(/ \d{4},/, ",");
+  $("#mCount").textContent = ribu(total); $("#mAlert").textContent = alerts.length;
+  $("#slider").value = pos - 1;
+  { const c = {}; TOP.forEach(t => c[t] = histTop[t].slice(-24).reduce((a, b) => a + b, 0)); const [tt, nn] = Object.entries(c).sort((a, b) => b[1] - a[1])[0];
+    $("#insMon").innerHTML = `Dalam 24 jam terakhir, topik paling ramai: <b>${SINGKAT[tt].toLowerCase()}</b> (${nn} post). ${alerts.length ? `Sudah ${alerts.length} lonjakan tertangkap, terakhir di ${SINGKAT[alerts[0].t].toLowerCase()}.` : "Belum ada lonjakan."}`; }
+  if (!$("#monitor").classList.contains("on")) return;
+  const W = 900, H = 250, xL = 30, y0 = H - 28, top = 10, data = jamTot.slice(-72), mxv = Math.max(10, ...data.map(d => d.n)), st = mxv > 20 ? 5 : 2, mx = Math.ceil(mxv / st) * st, bw = (W - xL) / 72;
+  const svg = svgIn("chJam", W, H), Y = v => y0 - v / mx * (y0 - top);
+  for (let g = 0; g <= mx; g += st) { el("line", {x1: xL, x2: W, y1: Y(g), y2: Y(g), stroke: g ? "rgba(255,255,255,.06)" : "rgba(255,255,255,.16)"}, svg); el("text", {x: xL - 6, y: Y(g) + 4, "text-anchor": "end", style: "font-size:11.5px"}, svg).textContent = g; }
+  data.forEach((d, i) => { const h = y0 - Y(d.n), x = xL + i * bw, kini = i === data.length - 1;
+    const r = el("rect", {x: x + 1.5, y: y0 - Math.max(h, 2), width: bw - 3, height: Math.max(h, 2), rx: 3, fill: d.a ? "#ffc24b" : kini ? "#d4f65c" : "#9887ef", opacity: d.a || kini ? 1 : .85}, svg);
+    r.addEventListener("pointermove", e => showTip(e, `${fmtJam(d.j)}: <b>${d.n} post</b>${d.a ? "<small>ada lonjakan</small>" : kini ? "<small>jam sekarang</small>" : ""}`)); r.addEventListener("pointerleave", hideTip); });
+  [0, 24, 48].forEach(i => data[i] && (el("text", {x: xL + i * bw, y: H - 6}, svg).textContent = fmtJam(data[i].j).slice(0, 6) + fmtJam(data[i].j).slice(-6)));
+  const c24 = {}; TOP.forEach(t => c24[t] = histTop[t].slice(-24).reduce((a, b) => a + b, 0));
+  const r24 = Object.entries(c24).sort((a, b) => b[1] - a[1]).slice(0, 7), m24 = Math.max(1, r24[0][1]);
+  $("#ls24").innerHTML = r24.map(([t, v], i) => `<div style="margin:12px 0"><div style="display:flex;justify-content:space-between;gap:10px;font-size:14px"><span>${SINGKAT[t]}</span><b>${v}</b></div>
+  <div style="height:8px;border-radius:99px;background:var(--panel2);margin-top:6px"><div style="height:8px;border-radius:99px;width:${v / m24 * 100}%;background:${i ? "#9887ef" : "#c9b8ff"};transition:width .4s"></div></div></div>`).join("");
+  $("#lsAlert").innerHTML = alerts.length ? alerts.slice(0, 5).map(a => `<button class="alert" data-j="${a.j}"><span class="t">${fmtJam(a.j)}</span><span>${SINGKAT[a.t]}</span><span><b>${a.n} post</b> <span class="bt">biasanya di bawah ${k(a.batas, 0)}</span></span></button>`).join("")
+    : `<p class="empty">Belum ada lonjakan. Geser slider atau tekan Lanjut untuk melihatnya.</p>`;
+  $$("#lsAlert .alert").forEach(b => b.onclick = () => { pause(); lompatKe(SF.findIndex(h => h.j === b.dataset.j)); });
+}
+function play() { clearInterval(timer); timer = setInterval(tick, speed); $("#btnPlay").textContent = "Jeda"; $("#btnPlay").classList.add("on"); $("#navStatus").classList.remove("off"); }
+function pause() { clearInterval(timer); timer = null; $("#btnPlay").textContent = "Lanjut"; $("#btnPlay").classList.remove("on"); $("#navStatus").classList.add("off"); }
+$("#btnPlay").onclick = () => timer ? pause() : play();
+$("#btnUlang").onclick = () => { lompatKe(0); play(); };
+$$("[data-sp]").forEach(b => b.onclick = () => { $$("[data-sp]").forEach(x => x.classList.remove("on")); b.classList.add("on"); speed = +b.dataset.sp; if (timer) play(); });
+$("#slider").max = SF.length - 1;
+$("#slider").oninput = e => { pause(); lompatKe(+e.target.value); };
+if (!SF.length) {
+  $("#monSub").textContent = "data stream belum ada";
+  $("#insMon").textContent = "Jalankan producer.py dan stream_job.py dulu, lalu muat ulang halaman ini.";
+  $(".replay").style.display = "none";
+} else {
+$("#rpA").textContent = fmtTgl(SF[0].j); $("#rpB").textContent = fmtTgl(SF[SF.length - 1].j);
+{ const a = new Date(SF[0].j), b = new Date(SF[SF.length - 1].j);
+  $("#monSub").textContent = `data ${a.getUTCDate()} ${BLN[a.getUTCMonth()]}–${b.getUTCDate()} ${BLN[b.getUTCMonth()]} ${b.getUTCFullYear()} diputar ulang per jam`; }
+}
+$("#navStatus").onclick = () => $('.tab[data-v="monitor"]').click();
+for (let i = 0; i < Math.min(225, SF.length); i++) langkah();
+
+/* ---------- istilah: panel klik (?) ---------- */
+const GLOS = {
+  isu: ["Dari mana isu-isu ini?", "Pemetaan topik ke isu", "Lima isu diambil dari pemberitaan pasar kerja. Satu isu, seleksi tahap akhir, muncul sendiri dari data. Topik yang tidak cocok ke mana pun masuk “lainnya”.", "Makin panjang garis dari lingkaran ke titik, makin besar perubahannya sejak 2018."],
+  kmeans: ["Cara mengelompokkan 12 topik", "Bisecting K-Means", "Seperti menyortir tumpukan surat menurut kata-kata yang mirip. Post yang isinya serupa dikumpulkan jadi satu kelompok, lalu tiap kelompok kami baca dan beri nama.", "Satu topik = satu jenis cerita yang sering muncul bersama."],
+  mk: ["Arah tren", "Uji Mann-Kendall", "Mengecek apakah angkanya memang cenderung naik atau turun dari tahun ke tahun, bukan sekadar naik-turun acak seperti cuaca harian.", "Naik = makin sering dikeluhkan, turun = makin jarang, stabil = tidak ada arah yang jelas."],
+  pelt: ["Titik balik", "PELT (deteksi titik ubah)", "Bulan ketika pola keluhan berubah dan bertahan, misalnya dari datar lalu terus naik.", "Lihat garis putus-putus: pola sebelum dan sesudahnya berbeda."],
+  sarima: ["Prediksi 6 bulan ke depan", "SARIMA vs tebakan sederhana (naive)", "Model membaca pola bulanan dan musiman dari data lama, lalu memperkirakan 6 bulan berikutnya. Hasilnya diadu dengan tebakan sederhana: bulan depan dianggap sama dengan bulan terakhir.", "Model hanya dipakai kalau terbukti lebih akurat. Baca sebagai gambaran arah, bukan angka pasti."],
+  naive: ["Model atau tebakan sederhana?", "Naive forecast", "Tebakan sederhana menganggap bulan depan sama persis dengan bulan terakhir. Ini pembanding paling dasar.", "Kalau tertulis “pakai tebakan sederhana”, model tidak lebih akurat untuk topik itu, jadi perkiraannya cukup angka bulan terakhir."],
+  mae: ["Angka meleset", "MAE (mean absolute error)", "Rata-rata selisih perkiraan dengan angka sebenarnya, diuji pada Des 2025 sampai Nov 2026. Misalnya 0,48 poin: perkiraan rata-rata meleset kurang dari setengah persen.", "Makin kecil angkanya, makin bisa dipercaya perkiraannya."],
+  band: ["Rentang kemungkinan", "Interval prediksi 80%", "Pita di sekitar garis perkiraan. Angka sebenarnya diperkirakan jatuh di dalam pita ini 8 dari 10 kali.", "Pita lebar = makin tidak pasti, pita sempit = perkiraan lebih yakin."],
+  tahan: ["Cek ulang post berisi teks", "Uji ketahanan (robustness check)", "Arah tren dihitung ulang hanya dengan post yang punya isi teks, tanpa post yang cuma judul, gambar, atau tautan.", "Kalau arahnya sama, temuannya kokoh. Kartu bertanda “beda” perlu dibaca lebih hati-hati."],
+  stream: ["Simulasi real-time", "Kafka & Spark Structured Streaming", "Post lama dikirim ulang satu per satu seolah baru masuk (Kafka), lalu dihitung terus-menerus setiap jam (Spark).", "Ini contoh bagaimana keluhan bisa dipantau langsung setiap hari, bukan hanya dianalisis sekali."],
+  lonjakan: ["Batas lonjakan", "Rata-rata + 2 simpangan baku", "Disebut lonjakan kalau jumlah post satu topik dalam sejam jauh di atas kebiasaan 24 jam sebelumnya, dan minimal 8 post.", "“Biasanya di bawah X” adalah batas wajarnya. Angka di atas itu dianggap tidak biasa."],
+  skala: ["Cara membaca warna peta", "Skala akar kuadrat", "Warnanya dibuat lebih peka di angka kecil, supaya topik dengan porsi 1–5% tidak terlihat sama gelapnya.", "Untuk angka persisnya, arahkan kursor ke kotak atau tekan tombol Tabel."]
+};
+const pop = $("#pop"), scrim = $("#scrim");
+let popBtn = null;
+function tutupPop() { pop.classList.remove("on"); scrim.classList.remove("on"); if (popBtn) popBtn.setAttribute("aria-expanded", "false"); popBtn = null; }
+document.addEventListener("click", e => {
+  const b = e.target.closest(".qi");
+  if (b) {
+    e.stopPropagation(); e.preventDefault();
+    if (popBtn === b) return tutupPop();
+    tutupPop(); const g = GLOS[b.dataset.g]; if (!g) return;
+    $("#popH").textContent = g[0]; $("#popT").textContent = g[1]; $("#popM").textContent = g[2]; $("#popC").textContent = g[3];
+    pop.classList.add("on"); b.setAttribute("aria-expanded", "true"); popBtn = b;
+    if (innerWidth <= 760) { scrim.classList.add("on"); pop.style.left = ""; pop.style.top = ""; }
+    else {
+      const r = b.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+      pop.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2)) + "px";
+      pop.style.top = (r.bottom + 10 + h > innerHeight - 8 ? Math.max(8, r.top - h - 10) : r.bottom + 10) + "px";
+    }
+    $("#popX").focus({preventScroll: true});
+    return;
+  }
+  if (!e.target.closest("#pop")) tutupPop();
+}, true);
+$("#popX").onclick = () => { const b = popBtn; tutupPop(); if (b) b.focus(); };
+document.addEventListener("keydown", e => { if (e.key === "Escape" && popBtn) { const b = popBtn; tutupPop(); b.focus(); } });
+addEventListener("scroll", () => { if (innerWidth > 760) tutupPop(); }, {passive: true});
+
+/* ---------- kalimat insight ---------- */
+{ const I = Object.fromEntries(D.isu.map(x => [x.nama, x])), ar = x => `${k(x.a)}% → ${k(x.z)}%`;
+  const cls = x => x.arah === "naik" ? "up" : x.arah === "turun" ? "dn" : "fl";
+  $("#insRing").innerHTML = `Isu yang ramai di berita tetap kecil: AI screening <span class="${cls(I["AI screening"])}">${ar(I["AI screening"])}</span>, lowongan palsu <span class="${cls(I["ghost job"])}">${ar(I["ghost job"])}</span>. Yang naik justru <span class="up">dampak mental (${ar(I["dampak mental"])})</span> dan <span class="up">seleksi tahap akhir (${ar(I["seleksi tahap akhir"])})</span>.`;
+  const st = nm => { const t = TAHAP.find(x => x[0] === nm)[1], f = y => t.reduce((a, q) => a + yrAvg(D.bul[q], y), 0); return [f("2018"), f("2026")]; };
+  const [da, dz] = st("Dihubungi"), [ka, kz] = st("Keputusan"), [ma, mz] = st("Masih mencari");
+  $("#insTahap").innerHTML = `Masalah bergeser ke ujung proses. Keluhan saat dihubungi recruiter <span class="dn">turun (${k(da)}% → ${k(dz)}%)</span>, sedangkan tahap keputusan <span class="up">naik (${k(ka)}% → ${k(kz)}%)</span>, begitu juga lama mencari kerja <span class="up">(${k(ma)}% → ${k(mz)}%)</span>.`;
+  const pk = Object.values(D.proj_all).filter(p => p.pakai).length, sama = D.topics.filter(t => D.teks[t.nama] === t.arah).length;
+  $("#insTren").innerHTML = `Model lebih akurat dari tebakan sederhana di <b>${pk} dari 12 topik</b>. Baca sebagai gambaran arah, bukan angka pasti.`;
+  $("#tahanN").innerHTML = `<span style="color:var(--lime)">${sama}</span> dari 12 sama`;
+}
+
+/* ---------- navigasi ---------- */
+const sty = document.createElement("style"); sty.textContent = "@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}@keyframes fade{to{opacity:1}}"; document.head.appendChild(sty);
+const RENDER = {ringkasan, topik: () => { chartTahap(); chartHeat(); listTopik(); detTopik(); }, tren: () => { chipsTren(); detProj(); chartMae(); tbTahan(); }, monitor: renderMonitor};
+$$(".tab").forEach(b => b.onclick = () => {
+  $$(".tab").forEach(x => x.classList.remove("on")); b.classList.add("on");
+  $$(".view").forEach(v => v.classList.remove("on")); $("#" + b.dataset.v).classList.add("on");
+  tutupPop(); hideTip(); RENDER[b.dataset.v](); window.scrollTo({top: 0, behavior: "smooth"});
+});
+$("#btnLain").onclick = () => { LAIN = !LAIN; chartIsu(); };
+$("#btnUmum").onclick = () => { UMUM_ON = !UMUM_ON; chartHeat(); };
+let _rz; addEventListener("resize", () => { clearTimeout(_rz); _rz = setTimeout(() => { const v = $(".tab.on").dataset.v; if (v === "ringkasan") chartIsu(); }, 200); });
+ringkasan(); play();
+</script>
+</body>
+</html>
